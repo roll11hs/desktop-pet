@@ -1,0 +1,12 @@
+# dependensi & hasil build (besar, bisa dibuat ulang)
+node_modules/
+release/
+tools/_build/
+tools/__pycache__/
+*.pyc
+# data pribadi / log
+*.log
+mpuy-data.json
+mpuy-log.txt
+.env
+.claude/

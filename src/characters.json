@@ -1,0 +1,8 @@
+[
+  {"id": "melody", "label": "Kelinci pink", "defaultName": "Mpuy", "facing": "front"},
+  {"id": "trex", "label": "T-Rex", "defaultName": "Rexy", "facing": "left"},
+  {"id": "dragon", "label": "Naga biru", "defaultName": "Draco", "facing": "left"},
+  {"id": "phoenix", "label": "Phoenix api", "defaultName": "Feni", "facing": "front"},
+  {"id": "wolf", "label": "Serigala abu", "defaultName": "Lupo", "facing": "front"},
+  {"id": "robot", "label": "Robot", "defaultName": "Bolt", "facing": "front"}
+]

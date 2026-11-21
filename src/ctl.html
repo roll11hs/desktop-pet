@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Mpuy - mode kontrol</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; user-select: none; cursor: default;
+    background: rgba(0,0,0,.02);           /* hampir bening, tapi cukup agar jendela menangkap klik & tombol */
+    font-family: 'Fredoka', 'Segoe UI', system-ui, sans-serif; font-weight: 500; }
+  .hud { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #3a2356; color: #ffeaf4; text-align: center;
+    border: 4px solid #ff9ec4; border-radius: 24px; box-shadow: 0 5px 0 #c25b8b, 0 12px 22px rgba(0,0,0,.28); padding: 10px 20px 11px;
+    transition: opacity .5s; animation: pop .4s cubic-bezier(.3,1.7,.5,1); }
+  .hud.dim { opacity: .35; }
+  @keyframes pop { 0% { transform: translateX(-50%) scale(.5); opacity: 0; } 100% { transform: translateX(-50%); opacity: 1; } }
+  .hud b { display: block; font-size: 15px; font-weight: 700; color: #ff9ec4; letter-spacing: .3px; }
+  .hud span { display: block; font-size: 12.5px; color: #dcbfdc; margin-top: 3px; line-height: 1.5; }
+  kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 6px; background: rgba(255,255,255,.14); color: #fff; font: 600 12px 'Fredoka', sans-serif; }
+</style>
+</head>
+<body>
+  <div class="hud" id="hud">
+    <b>🎮 Mode kontrol</b>
+    <span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> atau <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gerak · <kbd>Spasi</kbd> lompat</span>
+    <span>Ekspresi: <kbd>1</kbd>💖 <kbd>2</kbd>⭐ <kbd>3</kbd>😘 <kbd>4</kbd>😂 <kbd>5</kbd>😜 <kbd>6</kbd>😮 <kbd>7</kbd>😵 <kbd>8</kbd>🤪 <kbd>9</kbd>😡 <kbd>0</kbd>😢</span>
+    <span><b style="display:inline;font-size:12.5px">Klik kanan</b> di mana saja untuk keluar</span>
+  </div>
+<script>
+  const DIR = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
+  const held = new Set();
+  const send = () => ctl.keys([...held]);
+  const hud = document.getElementById('hud');
+  setTimeout(() => hud.classList.add('dim'), 7000);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape') { ctl.exit(); return; }
+    const d = DIR[e.code];
+    if (d) { e.preventDefault(); if (!held.has(d)) { held.add(d); send(); } return; }
+    const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+    if (m) { e.preventDefault(); if (!e.repeat) ctl.expr(Number(m[1])); return; }
+    if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) ctl.expr('hop'); }
+  });
+  window.addEventListener('keyup', (e) => { const d = DIR[e.code]; if (d && held.delete(d)) send(); });
+  window.addEventListener('blur', () => { if (held.size) { held.clear(); send(); } });
+  document.addEventListener('contextmenu', (e) => { e.preventDefault(); ctl.exit(); });   // klik kanan 1x = keluar
+</script>
+</body>
+</html>

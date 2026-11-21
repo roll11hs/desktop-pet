@@ -1,0 +1,52 @@
+{
+  "name": "desktop-pet",
+  "version": "1.7.2",
+  "description": "Desktop Pet transparan untuk Windows 10/11",
+  "main": "src/main.js",
+  "author": "Desktop Pet",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never",
+    "bump": "node tools/bump.js",
+    "release": "node tools/check_version.js && electron-builder --win nsis --publish never && node tools/release.js"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "local.desktop.pet",
+    "productName": "Desktop Pet",
+    "directories": {
+      "output": "release"
+    },
+    "publish": [
+      { "provider": "github", "owner": "roll11hs", "repo": "desktop-pet", "releaseType": "release" }
+    ],
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Desktop-Pet-Setup-${version}.${ext}",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

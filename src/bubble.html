@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<style>
+  :root, [data-theme=dark] { --text: #ffeaf4; --sub: #dcbfdc; --card: #3a2356; --edge: #ff9ec4; --lip: #c25b8b; --ghost: rgba(255,255,255,.10); --who: #ee6f9e; --a1: #ff9fc3; --a2: #ff77a8; --ab: #e8588d; --ash: rgba(150,30,80,.35); --xh: #ffd9e8; --ring: #ff9fc3; }
+  [data-bg=ungu] { --text: #4a2d6b; --sub: #8a70a8; --card: #f3eaff; --edge: #b69be0; --lip: #9c7fcf; --ghost: #ffffff; }
+  [data-bg=coklat] { --text: #5a3f2b; --sub: #9a7d63; --card: #f6e8d4; --edge: #c9a57f; --lip: #a9835d; --ghost: #fffaf3; }
+  [data-bg=putih] { --text: #2b2b33; --sub: #7d7d8a; --card: #ffffff; --edge: #d6d6e0; --lip: #bdbdca; --ghost: #f1f1f6; }
+  [data-bg=hitam] { --text: #f2f2f6; --sub: #a3a3b0; --card: #121216; --edge: #3a3a44; --lip: #000000; --ghost: rgba(255,255,255,.10); }
+  [data-bg=langit] { --text: #1d3557; --sub: #5c7a99; --card: #ffffff; --edge: #8fb5e0; --lip: #5f8fc4; --ghost: #eef5fc; --who: #2f7fd4; --a1: #6fb0f0; --a2: #3d8be0; --ab: #2468b8; --ash: rgba(20,70,140,.45); --xh: #d9ecff; --ring: #6fb0f0; }
+  [data-bg=navy] { --text: #e6f0ff; --sub: #8fb0d8; --card: #14284a; --edge: #3b6fb6; --lip: #0c1d38; --ghost: rgba(255,255,255,.10); --who: #7fb4ff; --a1: #5fa8ff; --a2: #2f80ed; --ab: #1d5fc0; --ash: rgba(10,40,100,.5); --xh: #1d3c6e; --ring: #5fa8ff; }
+  [data-bg=army] { --text: #eaf3e4; --sub: #9fb890; --card: #1f3318; --edge: #5f8a4a; --lip: #16260f; --ghost: rgba(255,255,255,.10); --who: #9fd470; --a1: #7fb856; --a2: #4f9a32; --ab: #346b20; --ash: rgba(20,60,10,.5); --xh: #2c5a1a; --ring: #7fb856; }
+  [data-bg=baja] { --text: #e8edf2; --sub: #9aa7b5; --card: #232d36; --edge: #5b6b7c; --lip: #121920; --ghost: rgba(255,255,255,.10); --who: #6ccbe0; --a1: #4fb3c8; --a2: #2b93ad; --ab: #1c6f85; --ash: rgba(10,60,80,.5); --xh: #1d6579; --ring: #4fb3c8; }
+  [data-bg=marun] { --text: #ffe9e6; --sub: #d1a3a0; --card: #3a1618; --edge: #a5463f; --lip: #2a0c0e; --ghost: rgba(255,255,255,.10); --who: #ff8f80; --a1: #ef6a5a; --a2: #d6443a; --ab: #9b2b24; --ash: rgba(90,10,10,.5); --xh: #8a2620; --ring: #ef6a5a; }
+  [data-theme=light] { --text: #6b2f4d; --sub: #a5738d; --card: #ffffff; --edge: #ff9ec4; --lip: #f08fb6; --ghost: #fff0f6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none;
+    font-family: 'Fredoka', 'Segoe UI', system-ui, sans-serif; font-weight: 500; color: var(--text); }
+  body { display: flex; flex-direction: column; justify-content: flex-end; padding: 6px 14px 0 12px; }
+  .bubble { position: relative; display: flex; gap: 12px; padding: 13px 38px 13px 13px; margin-bottom: 24px; cursor: pointer;
+    background: var(--card); border: 4px solid var(--edge); border-radius: 28px; box-shadow: 0 6px 0 var(--lip), 0 14px 24px rgba(0,0,0,.25);
+    animation: boing .45s cubic-bezier(.3,1.7,.5,1); transform-origin: 50% 100%; }
+  @keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-5px) rotate(-1deg); } 40% { transform: translateX(5px) rotate(1deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .bubble.persist { cursor: default; }
+  @keyframes boing { 0% { transform: scale(.4) translateY(14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .bubble::after { content: ''; position: absolute; bottom: -14px; left: var(--tail, 150px); width: 20px; height: 20px; background: var(--card);
+    border-right: 4px solid var(--edge); border-bottom: 4px solid var(--edge); transform: translateX(-50%) rotate(45deg); border-radius: 0 0 8px 0; }
+  .avatar { width: 46px; height: 46px; flex: none; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 3px var(--ring);
+    background: #ffd0e2 url(../assets/characters/melody/avatar.png) center / cover; margin: 3px 3px 0 3px; }
+  .main { min-width: 0; }
+  .who { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; color: var(--who); text-transform: uppercase; }
+  .title { font-weight: 700; font-size: 16px; line-height: 1.2; margin-top: 1px; }
+  .text { font-size: 13px; margin-top: 3px; line-height: 1.4; color: var(--sub); font-weight: 400; }
+  .x { position: absolute; top: 9px; right: 10px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--ghost); color: var(--sub); font-size: 12px; cursor: pointer; }
+  .x:hover { background: var(--xh); color: var(--ab); }
+  .btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .act { border: 3px solid var(--ab); border-radius: 999px; padding: 5px 14px; font: 600 13px 'Fredoka', sans-serif; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, var(--a1), var(--a2)); box-shadow: 0 4px 0 var(--ab); text-shadow: 0 1px 0 var(--ash); }
+  .act.ghost { background: var(--ghost); color: var(--sub); border-color: var(--edge); box-shadow: 0 4px 0 var(--edge); text-shadow: none; }
+  .act:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ab); }
+</style>
+</head>
+<body>
+  <div class="bubble" id="b">
+    <button class="x" id="x" title="Tutup">✕</button>
+    <div class="avatar"></div>
+    <div class="main">
+      <div class="who" id="who">Mpuy</div>
+      <div class="title" id="t"></div>
+      <div class="text" id="m"></div>
+      <div class="btns" id="a"></div>
+    </div>
+  </div>
+<script>
+  api.onBubble((r) => {
+    if (r.move) { document.getElementById('b').style.setProperty('--tail', Math.max(34, Math.min(window.innerWidth - 34, r.tailX - 14)) + 'px'); return; }   // hanya Mpuy bergeser
+    document.documentElement.dataset.theme = r.theme || 'dark';
+    document.documentElement.dataset.bg = r.bg || 'default';
+    if (r.avatar) document.querySelector('.avatar').style.backgroundImage = `url(${r.avatar})`;
+    const b = document.getElementById('b');
+    b.classList.toggle('persist', !!r.persist);
+    persist = !!r.persist;
+    document.getElementById('x').style.display = persist ? 'none' : '';        // pengingat dengan pilihan: harus dijawab
+    document.getElementById('who').textContent = r.who || 'Mpuy';
+    document.getElementById('t').textContent = r.title;
+    document.getElementById('m').textContent = r.text;
+    const box = document.getElementById('a');
+    box.textContent = '';
+    (r.actions || []).forEach((a) => {
+      const btn = document.createElement('button');
+      btn.className = 'act' + (a.ghost ? ' ghost' : '');
+      btn.textContent = a.label;
+      btn.addEventListener('click', (e) => { e.stopPropagation(); api.closeBubble(a.id); });
+      box.appendChild(btn);
+    });
+    b.style.setProperty('--tail', Math.max(34, Math.min(window.innerWidth - 34, r.tailX - 14)) + 'px');
+    b.style.animation = 'none'; void b.offsetWidth;
+    b.style.animation = r.update ? 'shake .5s' : '';                               // teks diganti: goyang; baru muncul: boing
+    lastH = 0; requestAnimationFrame(reportSize);
+  });
+  // Tinggi jendela mengikuti isi bubble agar bagian atas (judul) tidak terpotong
+  let persist = false, lastH = 0;
+  const bEl = document.getElementById('b');
+  function reportSize() {
+    const h = bEl.offsetHeight + 24 /* margin bawah */ + 6 /* padding atas */ + 6;
+    if (h !== lastH) { lastH = h; api.bubbleSize(h); }
+  }
+  if (window.ResizeObserver) new ResizeObserver(reportSize).observe(bEl);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(reportSize);
+  bEl.addEventListener('click', () => { if (!persist) api.closeBubble(null); });
+  document.getElementById('x').addEventListener('click', (e) => { e.stopPropagation(); api.closeBubble(null); });
+</script>
+</body>
+</html>

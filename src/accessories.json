@@ -1,0 +1,10 @@
+[
+  { "id": "bow",        "name": "Pita",            "level": 1,  "anchor": "top" },
+  { "id": "glasses",    "name": "Kacamata bulat",  "level": 2,  "anchor": "face" },
+  { "id": "scarf",      "name": "Syal",            "level": 3,  "anchor": "neck" },
+  { "id": "headphones", "name": "Headphone",       "level": 4,  "anchor": "face" },
+  { "id": "shades",     "name": "Kacamata hitam",  "level": 5,  "anchor": "face" },
+  { "id": "wizard",     "name": "Topi penyihir",   "level": 6,  "anchor": "top" },
+  { "id": "crown",      "name": "Mahkota",         "level": 8,  "anchor": "top" },
+  { "id": "halo",       "name": "Halo",            "level": 10, "anchor": "top" }
+]
