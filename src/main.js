@@ -168,7 +168,7 @@ function createBubble() {
 
 let lastPanelHide = 0, panelShownAt = 0;
 function hidePanel() {
-  if (alive(panel) && panel.isVisible()) { panel.hide(); lastPanelHide = Date.now(); }
+  if (alive(panel) && panel.isVisible()) { panel.hide(); lastPanelHide = Date.now(); setTimeout(pump, 400); }   // pengingat yang tertahan selama panel terbuka jalan sekarang
 }
 function panelVisible() { return alive(panel) && panel.isVisible(); }
 function togglePanel(openView) {
@@ -418,7 +418,7 @@ function remind(r) {
   pump();
 }
 async function pump() {
-  if (busy || controlMode || !queue.length) return;
+  if (busy || controlMode || !queue.length || panelVisible()) return;       // panel sedang terbuka (mis. menulis catatan): tahan dulu, jangan menutupnya
   busy = true;
   const r = queue.shift();
   try { await runReminder(r); } catch (e) { console.error(e); }

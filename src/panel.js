@@ -4,6 +4,7 @@ let view = 'home';
 let noteColor = 'kuning';  // warna untuk catatan baru
 let editing = null;        // id catatan yang sedang diubah
 let colorOpen = null;      // id catatan yang pilihan warnanya terbuka
+let editText = null;      // isi catatan yang sedang diubah (belum disimpan)
 let draft = '';          // isi input yang sedang diketik (tidak hilang saat render ulang)
 
 const I = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
@@ -158,7 +159,7 @@ function vNotes() {
     `<button class="sw ${c.id === selected ? 'sel' : ''}" style="background:${c.hex}" title="${c.name}" ${attrs(c.id)}></button>`).join('');
   const items = list.map((n) => `<div class="item note" style="background:${hexOf(n.color)}">
     ${editing === n.id
-      ? `<div class="t"><textarea id="editbox" rows="3" maxlength="1000">${esc(n.text)}</textarea>
+      ? `<div class="t"><textarea id="editbox" rows="3" maxlength="1000">${esc(editText != null ? editText : n.text)}</textarea>
          <div class="row" style="margin-top:6px"><button class="btn pri" data-savenote="${n.id}">Simpan</button><button class="btn" data-canceledit>Batal</button></div></div>`
       : `<div class="t">${esc(n.text)}</div>`}
     <div class="acts">${n.pinned ? '<span class="tag">DITEMPEL</span>' : '<span style="margin-right:auto"></span>'}
@@ -376,7 +377,7 @@ function patch() {
   if (ac.length !== bc.length) return render();
   ac.forEach((n, i) => sync(n, bc[i]));
 }
-function goto(v) { view = v; draft = ''; editing = null; colorOpen = null; render(TYPING.has(v)); }
+function goto(v) { view = v; draft = ''; editing = null; editText = null; colorOpen = null; render(TYPING.has(v)); }
 
 // ---------- event ----------
 const setKey = async (key, value) => { S = await api.act('settings:set', { key, value }); render(); };
@@ -427,11 +428,11 @@ app.addEventListener('click', async (e) => {
   if (d.prayer) { S = await api.act('prayer:set', { id: d.prayer, on: d.value === 'true' }); return render(); }
   if (d.pickcolor) { noteColor = d.pickcolor; return render(true); }
   if (d.togglecolor) { colorOpen = colorOpen === d.togglecolor ? null : d.togglecolor; return render(); }
-  if (d.edit) { editing = d.edit; return render(); }
-  if (t.hasAttribute('data-canceledit')) { editing = null; return render(); }
+  if (d.edit) { editing = d.edit; editText = null; return render(); }
+  if (t.hasAttribute('data-canceledit')) { editing = null; editText = null; return render(); }
   if (d.savenote) {
     const text = document.getElementById('editbox').value.trim();
-    editing = null;
+    editing = null; editText = null;
     S = await api.act('note:edit', { id: d.savenote, text }); return render();
   }
   if (d.add) {
@@ -449,7 +450,7 @@ app.addEventListener('change', async (e) => {
   const sel = e.target.closest('select[data-sel]'); if (!sel) return;
   setKey(sel.dataset.sel, Number(sel.value));
 });
-app.addEventListener('input', (e) => { if (e.target.id === 'draft') draft = e.target.value; });
+app.addEventListener('input', (e) => { if (e.target.id === 'draft') draft = e.target.value; else if (e.target.id === 'editbox') editText = e.target.value; });
 app.addEventListener('keydown', (e) => {
   if (e.target.id === 'stretchint' && e.key === 'Enter') { e.preventDefault(); app.querySelector('[data-savestretch]').click(); return; }
   if (e.target.id === 'waterint' && e.key === 'Enter') { e.preventDefault(); app.querySelector('[data-saveint]').click(); return; }
@@ -463,8 +464,13 @@ app.addEventListener('keydown', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') api.closePanel(); });
 
+// Ada tulisan yang belum disimpan? Panel yang tertutup (mis. klik ke jendela lain) dibuka kembali di tempat yang sama, tulisan tetap ada.
+const hasUnsaved = () => TYPING.has(view) && (!!draft.trim() || (editing && editText != null));
 api.onOpen((d) => {
-  lastView = null; document.documentElement.style.setProperty('--tail', Math.max(36, Math.min(340, d.tailX - 8)) + 'px'); view = (d.view && VIEWS[d.view]) ? d.view : 'home'; draft = ''; render(TYPING.has(view)); });
+  const keep = !d.view && hasUnsaved();
+  lastView = null; document.documentElement.style.setProperty('--tail', Math.max(36, Math.min(340, d.tailX - 8)) + 'px');
+  if (!keep) { view = (d.view && VIEWS[d.view]) ? d.view : 'home'; draft = ''; editing = null; editText = null; }
+  render(TYPING.has(view)); });
 api.onState((s) => {
   S = s; applyTheme();
   if (!TYPING.has(view) && view !== 'settings' && view !== 'spend') patch();      // timer & hitung mundur ikut berjalan

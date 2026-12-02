@@ -21,5 +21,12 @@
   "1.8.0": [
     "Kalender pengeluaran harian: catat per tanggal, lihat total dan rincian tiap bulan",
     "Jumlah bisa diketik 25000, 25.000, 25rb, atau 1,5jt"
+  ],
+  "1.8.1": [
+    "(isi catatan perubahan di src/changelog.json)"
+  ],
+  "1.8.1": [
+    "Panel tidak lagi tertutup sendiri saat karakter jalan untuk mengingatkan; pengingat menunggu panel ditutup",
+    "Catatan atau tugas yang belum disimpan tidak hilang saat panel tertutup (mis. kamu pindah ke jendela lain); buka lagi, tulisan masih ada"
   ]
 }
