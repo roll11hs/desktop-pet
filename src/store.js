@@ -15,6 +15,7 @@ const DEFAULTS = () => ({
   lastPrayerRemind: {},
   lastGreeting: 0,
   events: [],
+  expenses: [],
   xp: { total: 0, streak: { last: '', days: 0 }, day: { key: '', water: 0, tasks: 0, stretch: 0, prayers: {} } }
 });
 

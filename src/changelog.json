@@ -17,5 +17,9 @@
     "Paruh Phoenix membuka saat senang dan tertawa",
     "Panel tidak lagi melompat ke atas saat tombol diklik",
     "Beranda panel tidak lagi keluar dari bingkai"
+  ],
+  "1.8.0": [
+    "Kalender pengeluaran harian: catat per tanggal, lihat total dan rincian tiap bulan",
+    "Jumlah bisa diketik 25000, 25.000, 25rb, atau 1,5jt"
   ]
 }

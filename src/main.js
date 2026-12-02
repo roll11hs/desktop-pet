@@ -611,7 +611,7 @@ function buildState() {
     prayers: Object.keys(PRAYER_NAMES).map((id) => ({ id, name: PRAYER_NAMES[id], time: fmtTime(pc.times[id]), ts: pc.times[id], enabled: !!D.settings.prayers[id] })),
     clips, meeting: meetingOn, settings: D.settings, theme: resolveTheme(), packaged: app.isPackaged,
     petName: petName(), character: curChar(), version: app.getVersion(), update: updater.getState(), xp: xpState(),
-    events: (D.events || []).map((e) => ({ ...e, next: schedule.nextOccurrence(e, Date.now() - 60000) })).sort((a, b) => (a.next ?? Infinity) - (b.next ?? Infinity)), nextEvent: nextEventState(),
+    events: (D.events || []).map((e) => ({ ...e, next: schedule.nextOccurrence(e, Date.now() - 60000) })).sort((a, b) => (a.next ?? Infinity) - (b.next ?? Infinity)), nextEvent: nextEventState(), expenses: (D.expenses || []).slice(-6000),
     companions: (D.settings.companions || []).slice(0, COMP_MAX), compMax: COMP_MAX, mainVisible: !!(alive(win) && win.isVisible()),
     accSupported: !!accData(curChar()), accEquipped: accEquipped(curChar()),
     accessories: ACC_ITEMS.map((i) => ({ id: i.id, name: i.name, level: i.level, unlocked: accUnlocked(i) })),
@@ -1120,6 +1120,15 @@ function handleAct(type, p) {
       D.settings.companions = list; applyCompanions(); break;
     }
     case 'event:add': { const v = schedule.validate(p); if (v) D.events.push({ id: uid(), ...v }); break; }
+    case 'spend:add': {
+      const amount = Math.round(Number(p.amount)), date = String(p.date || '');
+      if (!Number.isFinite(amount) || amount < 1 || amount > 1e11 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) break;
+      const CATS = ['makan', 'transport', 'belanja', 'tagihan', 'lain'];
+      if (!Array.isArray(D.expenses)) D.expenses = [];
+      D.expenses.push({ id: uid(), date, amount, note: String(p.note || '').trim().slice(0, 60), cat: CATS.includes(p.cat) ? p.cat : 'lain' });
+      break;
+    }
+    case 'spend:delete': D.expenses = (D.expenses || []).filter((e) => e.id !== p.id); break;
     case 'event:delete': D.events = (D.events || []).filter((e) => e.id !== p.id); break;
     case 'acc:set': {
       const item = ACC_ITEMS.find((i) => i.id === p.id), cid = curChar();

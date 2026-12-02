@@ -79,7 +79,9 @@ function vHome() {
   const xpRow = `<div class="xp" title="Fokus +20 · Sholat +10 · Regang +8 · Minum +3 · Tugas +4"><b>Lv ${X.level}</b><span class="xt">${esc(X.title)}</span><div class="xpb"><i style="width:${Math.max(3, Math.round((X.into / X.span) * 100))}%"></i></div><em>${X.into}/${X.span} XP${X.streak > 1 ? ` · 🔥${X.streak}` : ''}</em><button class="wardrobe" data-go="wardrobe" title="Lemari aksesori">👑</button></div>`;
   const ne = S.nextEvent;
   const evRow = `<button class="evrow" data-go="agenda">${ne ? `📅 <b>${esc(ne.time.replace(':', '.'))}</b> ${esc(ne.title)}${ne.today ? '' : ' <em>(besok+)</em>'}` : '📅 Tambah jadwal pengingat'}</button>`;
-  return header() + `<div class="home">${banner}${xpRow}${evRow}
+  const spPrefix = dkey(nowD.getFullYear(), nowD.getMonth(), 1).slice(0, 7), spTotal = (S.expenses || []).filter((e) => e.date.startsWith(spPrefix)).reduce((a, e) => a + e.amount, 0);
+  const spRow = `<button class="evrow" data-go="spend">💸 Pengeluaran ${MONTHS[nowD.getMonth()]}: <b>${rp(spTotal)}</b></button>`;
+  return header() + `<div class="home">${banner}${xpRow}${evRow}${spRow}
     <div class="hero" data-go="focus">
       <div class="ring">${ring(f, 42)}<b>${mmss(f.remaining)}</b></div>
       <div class="hero-t"><div class="eyebrow">${f.mode === 'break' ? 'ISTIRAHAT' : 'FOKUS'}</div>
@@ -283,7 +285,64 @@ function vSettings() {
     <div class="verfoot">Desktop Pet <b>v${esc(S.version || '')}</b> · ${S.packaged ? 'terpasang' : 'mode pengembangan'}</div></div>`;
 }
 
-const VIEWS = { agenda: vAgenda, wardrobe: vWardrobe, home: vHome, focus: vFocus, tasks: vTasks, water: vWater, maghrib: vMaghrib, notes: vNotes, clips: vClips, settings: vSettings };
+// ---- Kalender pengeluaran (v1.8) ----
+const CATS = { makan: ['🍜', 'Makan'], transport: ['🚌', 'Transport'], belanja: ['🛍️', 'Belanja'], tagihan: ['🧾', 'Tagihan'], lain: ['📦', 'Lain'] };
+const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+const rpShort = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',') + 'jt' : n >= 1000 ? Math.round(n / 1000) + 'rb' : String(n);
+const dkey = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const nowD = new Date();
+let spendYM = { y: nowD.getFullYear(), m: nowD.getMonth() };   // bulan yang ditampilkan
+let spendDay = dkey(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());   // hari yang dipilih
+let spendCat = 'makan';
+function parseRp(t) {                       // "25000", "25.000", "25rb", "25k", "1,5jt"
+  let s = String(t || '').toLowerCase().replace(/rp/g, '').replace(/\s/g, ''), mult = 1;
+  if (/(jt|juta)$/.test(s)) { mult = 1e6; s = s.replace(/(jt|juta)$/, ''); }
+  else if (/(rb|k|ribu)$/.test(s)) { mult = 1e3; s = s.replace(/(rb|ribu|k)$/, ''); }
+  if (mult > 1) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/[.,]/g, '');
+  const n = Number(s) * mult;
+  return Number.isFinite(n) ? Math.round(n) : 0;
+}
+function vSpend() {
+  const { y, m } = spendYM, ex = S.expenses || [];
+  const prefix = dkey(y, m, 1).slice(0, 7), days = new Date(y, m + 1, 0).getDate(), first = new Date(y, m, 1).getDay();
+  const inMonth = ex.filter((e) => e.date.startsWith(prefix)), byDay = {}, byCat = {};
+  let total = 0;
+  for (const e of inMonth) { byDay[e.date] = (byDay[e.date] || 0) + e.amount; byCat[e.cat] = (byCat[e.cat] || 0) + e.amount; total += e.amount; }
+  const tk = dkey(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
+  const isCur = y === nowD.getFullYear() && m === nowD.getMonth();
+  const elapsed = isCur ? nowD.getDate() : days;                       // rata-rata dihitung sampai hari ini bila bulan berjalan
+  const maxDay = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
+  const max = maxDay ? maxDay[1] : 0;
+  let cells = '<i></i>'.repeat(first);
+  for (let d = 1; d <= days; d++) {
+    const k = dkey(y, m, d), v = byDay[k] || 0, heat = v && max ? Math.max(.18, v / max) : 0;
+    cells += `<button class="cal-d ${k === spendDay ? 'sel' : ''} ${k === tk ? 'today' : ''}" data-spday="${k}" style="${v ? `--h:${heat.toFixed(2)}` : ''}"><b>${d}</b>${v ? `<small>${rpShort(v)}</small>` : ''}</button>`;
+  }
+  const dayItems = ex.filter((e) => e.date === spendDay);
+  const [sy, sm, sd] = spendDay.split('-').map(Number);
+  const dayTotal = dayItems.reduce((a, e) => a + e.amount, 0);
+  const list = dayItems.map((e) => `<div class="item"><div class="t">${CATS[e.cat] ? CATS[e.cat][0] : '📦'} <b>${rp(e.amount)}</b>${e.note ? ' · ' + esc(e.note) : ''}</div>
+      <button class="mini" data-act="spend:delete" data-id="${e.id}">Hapus</button></div>`).join('');
+  const catRows = Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) =>
+    `<div class="cat-r"><span>${(CATS[c] || CATS.lain)[0]} ${(CATS[c] || CATS.lain)[1]}</span><i><u style="width:${Math.max(4, Math.round(v / total * 100))}%"></u></i><b>${Math.round(v / total * 100)}%</b><em>${rp(v)}</em></div>`).join('');
+  return header('Pengeluaran', 'Kalender harian') + `<div class="body">
+    <div class="spend-sum"><div class="ym"><button class="ib sm" data-spmove="-1" title="Bulan sebelumnya">${ICON.back}</button>
+      <b>${MONTHS[m]} ${y}</b><button class="ib sm flip" data-spmove="1" title="Bulan berikutnya">${ICON.back}</button></div>
+      <div class="big">${rp(total)}</div>
+      <small>${inMonth.length ? `${inMonth.length} catatan · rata-rata ${rp(total / elapsed)}/hari${maxDay ? ` · terboros tgl ${Number(maxDay[0].slice(8))} (${rp(maxDay[1])})` : ''}` : 'Belum ada catatan bulan ini'}</small></div>
+    <div class="cal-h">${['M', 'S', 'S', 'R', 'K', 'J', 'S'].map((x) => `<span>${x}</span>`).join('')}</div>
+    <div class="cal">${cells}</div>
+    <div class="evform"><div class="lbl2">${sd} ${MONTHS[sm - 1]} ${sy} · ${rp(dayTotal)}</div>
+      <div class="chips">${Object.entries(CATS).map(([id, [ic, nm]]) => `<button class="chip ${spendCat === id ? 'on' : ''}" data-spcat="${id}">${ic} ${nm}</button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><input type="text" id="spamt" inputmode="numeric" maxlength="14" placeholder="Jumlah, mis. 25000 / 25rb">
+        <input type="text" id="spnote" maxlength="60" placeholder="Untuk apa? (opsional)"></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" data-addspend>Catat pengeluaran</button></div></div>
+    ${list || '<div class="empty" style="padding:10px 0">Belum ada pengeluaran di tanggal ini.</div>'}
+    ${total ? `<div class="sec"><span class="lbl">Rincian ${MONTHS[m]}</span>${catRows}</div>` : ''}</div>`;
+}
+
+const VIEWS = { spend: vSpend, agenda: vAgenda, wardrobe: vWardrobe, home: vHome, focus: vFocus, tasks: vTasks, water: vWater, maghrib: vMaghrib, notes: vNotes, clips: vClips, settings: vSettings };
 const TYPING = new Set(['tasks', 'notes']);
 
 function applyTheme() { if (S) { document.documentElement.dataset.theme = S.theme; document.documentElement.dataset.bg = (S.settings && S.settings.bg) || 'default'; } }
@@ -335,6 +394,22 @@ app.addEventListener('click', async (e) => {
     S = await api.act('event:add', { title, time: document.getElementById('evtime').value, date: document.getElementById('evdate').value, repeat: document.getElementById('evrep').value });
     return render();
   }
+  if (d.spday) { spendDay = d.spday; return render(); }
+  if (d.spcat) {
+    const a = document.getElementById('spamt'), n = document.getElementById('spnote'), va = a ? a.value : '', vn = n ? n.value : '';
+    spendCat = d.spcat; render();
+    document.getElementById('spamt').value = va; document.getElementById('spnote').value = vn; return;
+  }
+  if (d.spmove) {
+    const dt = new Date(spendYM.y, spendYM.m + Number(d.spmove), 1); spendYM = { y: dt.getFullYear(), m: dt.getMonth() };
+    const cur = dt.getFullYear() === nowD.getFullYear() && dt.getMonth() === nowD.getMonth();
+    spendDay = dkey(dt.getFullYear(), dt.getMonth(), cur ? nowD.getDate() : 1); return render();
+  }
+  if (t.hasAttribute('data-addspend')) {
+    const amt = parseRp(document.getElementById('spamt').value); if (!amt) { document.getElementById('spamt').focus(); return; }
+    S = await api.act('spend:add', { amount: amt, date: spendDay, note: document.getElementById('spnote').value, cat: spendCat });
+    return render();
+  }
   if (d.acc !== undefined) { S = await api.act('acc:set', { id: d.acc }); return render(); }
   if (d.selchar) { S = await api.act('pet:character', { id: d.selchar }); return render(); }
   if (d.savepn) { S = await api.act('pet:name', { id: d.savepn, name: (document.getElementById('pn-' + d.savepn).value || '').trim() }); return render(); }
@@ -379,6 +454,7 @@ app.addEventListener('keydown', (e) => {
   if (e.target.id === 'stretchint' && e.key === 'Enter') { e.preventDefault(); app.querySelector('[data-savestretch]').click(); return; }
   if (e.target.id === 'waterint' && e.key === 'Enter') { e.preventDefault(); app.querySelector('[data-saveint]').click(); return; }
   if ((e.target.id || '').startsWith('pn-') && e.key === 'Enter') { e.preventDefault(); const b = app.querySelector(`[data-savepn="${e.target.id.slice(3)}"]`); if (b) b.click(); return; }
+  if ((e.target.id === 'spamt' || e.target.id === 'spnote') && e.key === 'Enter') { e.preventDefault(); app.querySelector('[data-addspend]').click(); return; }
   if (e.target.id === 'namebox' && e.key === 'Enter') { e.preventDefault(); app.querySelector('[data-savename]').click(); return; }
   if (e.target.id !== 'draft') return;
   const btn = app.querySelector('[data-add]');
@@ -391,6 +467,6 @@ api.onOpen((d) => {
   lastView = null; document.documentElement.style.setProperty('--tail', Math.max(36, Math.min(340, d.tailX - 8)) + 'px'); view = (d.view && VIEWS[d.view]) ? d.view : 'home'; draft = ''; render(TYPING.has(view)); });
 api.onState((s) => {
   S = s; applyTheme();
-  if (!TYPING.has(view) && view !== 'settings') patch();      // timer & hitung mundur ikut berjalan
+  if (!TYPING.has(view) && view !== 'settings' && view !== 'spend') patch();      // timer & hitung mundur ikut berjalan
 });
 api.get().then((s) => { S = s; render(); });
